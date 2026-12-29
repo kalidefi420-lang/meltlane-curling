@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MELTLANE — sweep a lane into the ice</title>
+<style>
+  body { margin: 0; background: #123a4a; display: grid; place-items: center;
+         min-height: 100vh; font-family: sans-serif; }
+  canvas { width: min(1280px, 100vw); height: auto; display: block; }
+  p { color: #e8f4fb; margin: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<p>Mouse aims the broom · click / space throws · hold S or mouse to sweep hard
+   (melts a lane later stones ride) · 1–6 shot · C flip curl · arrows trim
+   weight · N next end · R rematch</p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
