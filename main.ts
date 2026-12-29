@@ -28,8 +28,23 @@ const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 // handing the judge a sheet with no cover.
 const MELTLANE_SHOTS = ['1-cover.jpg', '2-play.jpg', '3-end.jpg', '4-night.jpg'];
 for (const shot of MELTLANE_SHOTS) {
-  if (!existsSync(join(here, 'screenshots', shot))) {
+  const shotPath = join(here, 'screenshots', shot);
+  if (!existsSync(shotPath)) {
     console.error(`MELTLANE: staged screenshot screenshots/${shot} is missing; dossier not written`);
+    process.exit(1);
+  }
+  // A truncated or mislabelled shot would only surface as a dossier refusal after
+  // the copy; check the JPEG signature and the 256 KiB cap here, by name, first.
+  const shotBytes = lstatSync(shotPath).size;
+  const head = Buffer.alloc(3);
+  const fd = openSync(shotPath, 'r');
+  try {
+    readSync(fd, head, 0, 3, 0);
+  } finally {
+    closeSync(fd);
+  }
+  if (!(head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) || shotBytes > 262144) {
+    console.error(`MELTLANE: staged screenshot screenshots/${shot} is not a JPEG under 256 KiB (${shotBytes} bytes); dossier not written`);
     process.exit(1);
   }
 }
