@@ -15,15 +15,15 @@ function circle(ctx, x, y, r, colour) {
 export function drawTitle(ctx, night = false) {
   ctx.fillStyle = night ? "#ffffff" : "#123a4a";
   ctx.font = "bold 54px sans-serif"; ctx.textAlign = "left";
-  ctx.fillText("MELTLANE", 70, 66);
+  ctx.fillText("GUARDRAIL", 70, 66);
   ctx.font = "bold 19px sans-serif";
   ctx.fillStyle = night ? "#f2b705" : "#0e6e7e";
-  ctx.fillText("sweep a lane into the ice — later stones ride it", 72, 92);
+  ctx.fillText("freeze a guard into a rail — ride it or smash it", 72, 92);
 }
 
 export function drawScore(ctx, match) {
   const x = W - 470, y = 18;
-  rect(ctx, x, y, 400, 64, "#123a4a");
+  rect(ctx, x, y, 400, 64, "#2a6b7e");
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 21px sans-serif";
   ctx.fillText(`END ${Math.min(match.end, MATCH.ends)}/${MATCH.ends}`, x + 16, y + 27);
   ctx.fillText(`YOU ${match.score[0]} — ${match.score[1]} ${match.skip.name.split(" ")[0]}`,
@@ -68,20 +68,22 @@ export function drawFork(ctx, fork) {
 }
 
 export function drawSheetStrip(ctx, current) {
-  // Breadth you can see: six named sheets, current one lit.
-  const y = 574, w = 104;
+  // Breadth you can see: 24 rinks as a journey strip, current lit,
+  // current rink named in full above the strip.
+  const y = 588, w = 26;
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 17px sans-serif";
+  ctx.fillText(`${current.name} · ${current.town} · 24 RINKS`, 540, 580);
   SHEETS.forEach((s, i) => {
-    const x = 540 + i * (w + 8);
-    if (x + w > W - 60) return;
-    rect(ctx, x, y, w, 34, s === current ? "#f2b705" : "rgba(232,244,251,0.9)");
-    ctx.fillStyle = "#123a4a";
-    ctx.font = s.name.length > 14 ? "bold 10px sans-serif" : "bold 12px sans-serif";
-    ctx.fillText(s.name.split(" ")[0], x + 6, y + 21);
+    const x = 540 + i * (w + 3);
+    if (x + w > W - 40) return;
+    rect(ctx, x, y, w, 22, s === current ? "#f2b705" : s.boards);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 11px sans-serif";
+    ctx.fillText(String(i + 1), x + 4, y + 15);
   });
 }
 
 export function drawBanner(ctx, text, sub) {
-  rect(ctx, 340, 282, 600, 118, "rgba(18,58,74,0.92)");
+  rect(ctx, 340, 282, 600, 118, "rgba(42,107,126,0.92)");
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 40px sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(text, W / 2, 336);

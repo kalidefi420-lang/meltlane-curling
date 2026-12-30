@@ -1,4 +1,5 @@
-// match-state.js — ten ends, eight stones a team an end, hammer flips
+// match-state.js — twelve ends, eight stones a team an end (192 a
+// match), hammer flips
 // on a score, blank keeps it, extra end if tied. The state machine is
 // deliberately boring so the ice can be interesting.
 import { MATCH, SHEET } from "./config.js";
@@ -63,6 +64,13 @@ export class Match {
         this.stones.every((s) => s === this.live || s.out ||
           Math.hypot(s.x - this.live.x, s.y - this.live.y) > 60)) {
       this.live.out = true;
+    }
+    // GUARDRAIL: a guard stopping between hog line and house freezes
+    // its rail for the next stone — ride it or smash it.
+    if (this.live && !this.live.out &&
+        this.live.x > SHEET.hogX && this.live.x < SHEET.teeX - 150) {
+      this.lanes.freezeRail(this.live);
+      this.railTeam = this.live.team;
     }
     this.lanes.age();
     const done = this.thrown[0] >= MATCH.stonesPerEnd &&

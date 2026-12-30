@@ -1,4 +1,5 @@
-// config.js — sheet geometry and match constants for MELTLANE.
+// config.js — sheet geometry and match constants for GUARDRAIL.
+// Freeze a guard into a rail: the next stone rides it or smashes it.
 // The sheet is drawn from above, hack on the left, house on the right,
 // exactly as the brief's screenshot contract asks: house, both teams'
 // stones, brush trail, end/hammer/score always on screen.
@@ -16,8 +17,8 @@ export const SHEET = {
 };
 
 export const MATCH = {
-  ends: 10,
-  stonesPerEnd: 8,        // per team, 80 stones a match
+  ends: 12,
+  stonesPerEnd: 8,        // per team, 192 stones a match (12 x 16)
   teams: ["YOU", "RIVAL"],
   colours: ["#d92b3a", "#f2b705"], // red vs yellow handles
   freeGuardStones: 5,      // first five stones: guards cannot be removed
@@ -34,6 +35,6 @@ export const PHYSICS = {
 };
 
 export const FORK = {
-  hard: { label: "SWEEP HARD", price: "+14% carry · lane stays for both teams" },
-  curl: { label: "LET IT CURL", price: "bite + hide · open to the takeout" },
+  hard: { label: "RIDE THE RAIL", price: "guides you home · stays for both" },
+  curl: { label: "SMASH THE RAIL", price: "takeout + rail gone · may roll out" },
 };

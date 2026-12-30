@@ -1,4 +1,4 @@
-// shots-data.js — six shot types. Weight is release speed, line is the
+// shots-data.js — eight shot types. Weight is release speed, line is the
 // aim offset from the broom, and each shot names what it is for so the
 // fork UI can price it in stones, not adjectives.
 export const SHOTS = [
@@ -14,6 +14,10 @@ export const SHOTS = [
     risk: "the guard can jam and stay" },
   { id: "peel", name: "PEEL", weight: 1.6, purpose: "clear guard and shooter both",
     risk: "opens the house you were hiding in" },
+  { id: "rail-ride", name: "RAIL RIDE", weight: 1.05, purpose: "ride a frozen rail into the house",
+    risk: "the rail stays for their next stone" },
+  { id: "rail-smash", name: "RAIL SMASH", weight: 1.5, purpose: "smash rail and guard in one hit",
+    risk: "shooter rolls out, house opens" },
 ];
 
 export function shotById(id) {

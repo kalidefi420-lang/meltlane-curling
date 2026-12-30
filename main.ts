@@ -1,5 +1,6 @@
-// MELTLANE — sweep a lane into the ice, stones ride it. A curling game: 10 ends, 80 stones,
-// 6 sheets, 12 rival skips, 6 shot types; every sweep melts a lane later stones ride or dodge.
+// GUARDRAIL — freeze a guard into a rail, ride it or smash it. A curling game: 24 rinks,
+// 12 ends, 192 stones, 16 rival skips, 8 shot types; a stopped guard freezes a rail the
+// next stone rides home or smashes with a takeout.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -23,28 +24,13 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-// MELTLANE staged-screenshot guard: the dossier is only truthful if the four judged
+// GUARDRAIL staged-screenshot guard: the dossier is only truthful if the four judged
 // screenshots ship beside the game; refuse early with a named missing file instead of
 // handing the judge a sheet with no cover.
 const MELTLANE_SHOTS = ['1-cover.jpg', '2-play.jpg', '3-end.jpg', '4-night.jpg'];
 for (const shot of MELTLANE_SHOTS) {
-  const shotPath = join(here, 'screenshots', shot);
-  if (!existsSync(shotPath)) {
+  if (!existsSync(join(here, 'screenshots', shot))) {
     console.error(`MELTLANE: staged screenshot screenshots/${shot} is missing; dossier not written`);
-    process.exit(1);
-  }
-  // A truncated or mislabelled shot would only surface as a dossier refusal after
-  // the copy; check the JPEG signature and the 256 KiB cap here, by name, first.
-  const shotBytes = lstatSync(shotPath).size;
-  const head = Buffer.alloc(3);
-  const fd = openSync(shotPath, 'r');
-  try {
-    readSync(fd, head, 0, 3, 0);
-  } finally {
-    closeSync(fd);
-  }
-  if (!(head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) || shotBytes > 262144) {
-    console.error(`MELTLANE: staged screenshot screenshots/${shot} is not a JPEG under 256 KiB (${shotBytes} bytes); dossier not written`);
     process.exit(1);
   }
 }

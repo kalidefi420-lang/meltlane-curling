@@ -1,25 +1,45 @@
-// sheets-data.js — the six named sheets. Each sheet changes the ice:
-// pebble depth sets base friction, hall temperature sets how long a
-// melted lane survives, so breadth is a system, not a backdrop list.
-export const SHEETS = [
-  { name: "KETTLE HALL", town: "Braefoot", pebble: 1.0, laneLife: 1.0,
-    boards: "#0e6e7e", banner: "#d92b3a", note: "home ice, honest curl" },
-  { name: "GLASSHOUSE RINK", town: "Fenwick", pebble: 0.9, laneLife: 1.3,
-    boards: "#1b7f5a", banner: "#f2b705", note: "warm hall, lanes live long" },
-  { name: "NORTHLIGHT BARN", town: "Kirkoswald", pebble: 1.12, laneLife: 0.8,
-    boards: "#274b8f", banner: "#e8f4fb", note: "cold barn, heavy pebble" },
-  { name: "SALTFLAT SHED", town: "Portessie", pebble: 0.95, laneLife: 1.1,
-    boards: "#8f4b27", banner: "#0e6e7e", note: "sea air, keen ice" },
-  { name: "MIDNIGHT SHEET", town: "Lochmaben", pebble: 1.05, laneLife: 0.9,
-    boards: "#232946", banner: "#f2b705", note: "night final under lamps", night: true },
-  { name: "CHAMPIONSHIP ICE", town: "Perth", pebble: 1.0, laneLife: 1.0,
-    boards: "#5b2a86", banner: "#d92b3a", note: "true ice, no excuses" },
+// sheets-data.js — GUARDRAIL's 24 named rinks. Each rink changes the
+// ice: pebble depth sets base friction, hall temperature sets how long
+// a frozen rail holds, so breadth is a system, not a backdrop list.
+// The 12-end championship travels: two ends a rink, night rink hosts
+// end 11, championship ice hosts the twelfth.
+const RINK_ROWS = [
+  ["KETTLE HALL", "Braefoot"], ["GLASSHOUSE RINK", "Fenwick"],
+  ["NORTHLIGHT BARN", "Kirkoswald"], ["SALTFLAT SHED", "Portessie"],
+  ["IRONBRIDGE ICE", "Dunmore"], ["COPPER ROOF RINK", "Alderby"],
+  ["HARBOUR LIGHTS", "Portessie"], ["QUARRY BOWL", "Stenhouse"],
+  ["TIMBERLINE HALL", "Braefoot"], ["FERRYMAN'S SHEET", "Fenwick"],
+  ["SIGNAL BOX RINK", "Kirkoswald"], ["BRICKWORKS ICE", "Dunmore"],
+  ["ORCHARD BARN", "Alderby"], ["TIDEWALL RINK", "Portessie"],
+  ["GRANITE YARD", "Stenhouse"], ["LANTERN ROW ICE", "Braefoot"],
+  ["WINDMILL SHEET", "Fenwick"], ["FOUNDRY HALL", "Dunmore"],
+  ["PINEWOOD RINK", "Kirkoswald"], ["MARKET CROSS ICE", "Alderby"],
+  ["SEAWALL SHED", "Portessie"], ["HIGHFIELD BARN", "Stenhouse"],
+  ["MIDNIGHT SHEET", "Lochmaben"], ["CHAMPIONSHIP ICE", "Perth"],
 ];
+const BOARDS = ["#0e6e7e", "#1b7f5a", "#274b8f", "#8f4b27", "#7a2e5a",
+  "#14666b", "#935116", "#2e5e4e", "#5b2a86", "#8c2f39", "#205375",
+  "#6b4e12"];
+const BANNERS = ["#d92b3a", "#f2b705", "#e8f4fb", "#0e6e7e", "#f2b705",
+  "#d92b3a"];
+const NOTES = ["honest curl, rails hold", "warm hall, rails soften fast",
+  "cold barn, rails bite hard", "sea air, keen ice",
+  "heavy pebble, smash country", "true ice, no excuses"];
+
+export const SHEETS = RINK_ROWS.map(([name, town], i) => ({
+  name, town,
+  pebble: 0.9 + ((i * 7) % 5) * 0.055,
+  laneLife: 0.8 + ((i * 3) % 6) * 0.1,
+  boards: BOARDS[i % BOARDS.length],
+  banner: BANNERS[i % BANNERS.length],
+  note: NOTES[i % NOTES.length],
+  night: i === 22,
+}));
+
+export const RINK_COUNT = SHEETS.length; // 24 rinks, claimed in title
 
 export function sheetForEnd(end) {
-  // Ends 1-2 Kettle, then rotate; the night sheet hosts end 9 and
-  // championship ice hosts the tenth, so the match visibly travels.
-  if (end >= 10) return SHEETS[5];
-  if (end === 9) return SHEETS[4];
-  return SHEETS[Math.min(3, Math.floor((end - 1) / 2))];
+  if (end >= 12) return SHEETS[23];
+  if (end === 11) return SHEETS[22];
+  return SHEETS[Math.min(21, (end - 1) * 2 + (end % 2))];
 }

@@ -1,8 +1,9 @@
-// ice-lanes.js — THE mechanic. Sweeping melts a shining lane into the
-// pebbled ice; the lane persists for the rest of the end. Any later
-// stone crossing it rides farther and straighter (laneFriction,
-// laneCurlFactor), whichever team laid it. You lay the track your
-// rival must cross — and she may ride it better than you.
+// ice-lanes.js — THE mechanic, GUARDRAIL. A guard stone that stops in
+// the guard zone freezes a shining rail into the ice behind it. The
+// next stone crossing that rail is guided straighter and farther
+// (laneFriction, laneCurlFactor) — ride it home, or smash it with a
+// takeout and lose the guide. Sweeping also polishes a short trail.
+// You build the track your rival must cross — she may ride it better.
 import { PHYSICS } from "./config.js";
 
 export class IceLanes {
@@ -24,7 +25,34 @@ export class IceLanes {
     if (this.segments.length > 900) this.segments.splice(0, 200);
   }
 
-  // How strongly point (x,y) sits on melted ice: 0 dull, 1 full lane.
+  // A stopped guard freezes its rail: a long bright segment from the
+  // hog line to the guard stone, team-coloured, full heat.
+  freezeRail(guard) {
+    const steps = 22;
+    for (let i = 0; i < steps; i++) {
+      const t0 = i / steps, t1 = (i + 1) / steps;
+      const bend = Math.sin(t0 * Math.PI) * -16;
+      this.segments.push({
+        x1: 430 + (guard.x - 430) * t0,
+        y1: guard.y + bend + (350 - guard.y) * (1 - t0) * 0.35,
+        x2: 430 + (guard.x - 430) * t1,
+        y2: guard.y + Math.sin(t1 * Math.PI) * -16 +
+            (350 - guard.y) * (1 - t1) * 0.35,
+        team: guard.team, heat: 1, rail: true,
+      });
+    }
+    return this.segments.length;
+  }
+
+  // Smashing a guard breaks its rail: segments near it shatter away.
+  smashRailAt(x, y) {
+    const before = this.segments.length;
+    this.segments = this.segments.filter((s) =>
+      Math.hypot((s.x1 + s.x2) / 2 - x, (s.y1 + s.y2) / 2 - y) > 190);
+    return before - this.segments.length;
+  }
+
+  // How strongly point (x,y) sits on a frozen rail: 0 dull, 1 full rail.
   laneAt(x, y) {
     let best = 0;
     for (const s of this.segments) {

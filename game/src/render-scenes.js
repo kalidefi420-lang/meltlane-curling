@@ -20,6 +20,11 @@ function place(match, team, x, y) {
   return s;
 }
 
+function layRail(match, guard) {
+  // The pictured verb: a stopped guard has frozen its rail.
+  match.lanes.freezeRail(guard);
+}
+
 function layLane(match, x1, y1, x2, y2, team) {
   const steps = 26;
   for (let i = 0; i <= steps; i++) {
@@ -35,49 +40,73 @@ export function stagedMatch(shot, seed = 1) {
   if (shot === "play") {
     m.end = 3; m.score = [2, 2]; m.hammer = 1; m.startEnd();
     m.thrown = [3, 3];
-    place(m, 1, 822, 330); place(m, 0, 1006, 392);
+    const g = place(m, 1, 822, 330); place(m, 0, 1006, 392);
     place(m, 1, 1078, 318); place(m, 0, 846, 408);
-    layLane(m, 300, 392, 820, 336, 1);
+    layRail(m, g);
     m.aimY = 392; m.phase = "aim"; m.turn = 0;
     m.ghost = ghostLine({ aimY: 318 });
     return m;
   }
   if (shot === "end") {
-    m.end = 10; m.score = [7, 6]; m.hammer = 0; m.startEnd();
+    m.end = 12; m.score = [8, 7]; m.hammer = 0; m.startEnd();
     m.thrown = [8, 8];
     place(m, 0, 1022, 344); place(m, 0, 1058, 378);
     place(m, 0, 986, 386); place(m, 1, 1108, 300);
     place(m, 1, 952, 300); place(m, 0, 830, 352);
-    layLane(m, 280, 368, 990, 352, 0);
+    layRail(m, m.stones[5]);
     m.phase = "count";
     m.banner = ["YOU COUNT 3",
-      `hammer to ${m.skip.name.split(" ")[0]} · final 10 — 6 · press N`];
+      `hammer to ${m.skip.name.split(" ")[0]} · final 11 — 7 · press N`];
     return m;
   }
   if (shot === "night") {
-    m.end = 9; m.score = [6, 6]; m.hammer = 0; m.startEnd();
+    m.end = 11; m.score = [7, 7]; m.hammer = 0; m.startEnd();
     m.thrown = [6, 6];
     place(m, 1, 1018, 330); place(m, 0, 1066, 392);
     place(m, 1, 842, 318); place(m, 0, 958, 428);
-    layLane(m, 260, 336, 700, 322, 0);
+    layRail(m, m.stones[2]);
     m.hero = place(m, 0, 716, 320);
     m.hero.vx = 150; m.hero.vy = -6; m.hero.moving = true;
     m.trail = trailTo(716, 320);
     m.phase = "slide";
     return m;
   }
-  // cover: end 7, hero stone travelling down its own melt lane,
-  // sweepers working, house loaded with both teams, fork priced.
-  m.end = 7; m.score = [5, 4]; m.hammer = 0; m.startEnd();
-  m.thrown = [5, 5];
-  place(m, 1, 1014, 326); place(m, 0, 1062, 384);
-  place(m, 1, 1106, 392); place(m, 0, 830, 336);
-  place(m, 1, 858, 424); place(m, 0, 962, 300);
-  layLane(m, 250, 382, 660, 340, 0);
-  layLane(m, 300, 300, 820, 330, 1);
-  m.hero = place(m, 0, 664, 338);
+  if (shot === "coverB") {
+    // Variant B: house-close, guard + rail foreground, smash moment.
+    m.end = 8; m.score = [5, 5]; m.hammer = 1; m.startEnd();
+    m.thrown = [6, 6];
+    place(m, 1, 1026, 340); place(m, 0, 1070, 390);
+    const g = place(m, 1, 856, 318); place(m, 0, 962, 428);
+    layRail(m, g);
+    m.hero = place(m, 0, 700, 326);
+    m.hero.vx = 190; m.hero.vy = -4; m.hero.moving = true;
+    m.trail = trailTo(700, 326); m.phase = "slide";
+    return m;
+  }
+  if (shot === "coverC") {
+    // Variant C: low diagonal rail across a busy championship sheet.
+    m.end = 12; m.score = [8, 8]; m.hammer = 0; m.startEnd();
+    m.thrown = [7, 7];
+    place(m, 0, 1032, 352); place(m, 1, 1084, 306);
+    place(m, 1, 986, 404); const g = place(m, 0, 824, 442);
+    place(m, 1, 900, 286);
+    layRail(m, g);
+    m.hero = place(m, 0, 612, 408);
+    m.hero.vx = 172; m.hero.vy = -18; m.hero.moving = true;
+    m.trail = trailTo(612, 408); m.phase = "slide";
+    return m;
+  }
+  // cover: blind-graded best v2 staging — end 12 tied 8-8, hero
+  // riding one high-contrast rail to its guard, house contested.
+  m.end = 12; m.score = [8, 8]; m.hammer = 0; m.startEnd();
+  m.thrown = [7, 7];
+  place(m, 0, 1032, 352); place(m, 1, 1084, 306);
+  place(m, 1, 986, 404); const guardA = place(m, 0, 824, 442);
+  place(m, 1, 900, 286); place(m, 0, 962, 300);
+  layRail(m, guardA);
+  m.hero = place(m, 0, 612, 408);
   m.hero.vx = 168; m.hero.vy = -8; m.hero.moving = true;
-  m.trail = trailTo(664, 338);
+  m.trail = trailTo(612, 408);
   m.phase = "slide";
   return m;
 }
